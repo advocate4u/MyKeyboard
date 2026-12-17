@@ -84,7 +84,7 @@ class TextAssistActivity : Activity() {
 
         val bottom = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         bottom.addView(actionButton("Copy") { copyText() }, weightedParams())
-        bottom.addView(actionButton(if (readOnly) "Close" else "Apply to field") { applyResult() }, weightedParams())
+        bottom.addView(actionButton(if (readOnly || intent.action != Intent.ACTION_PROCESS_TEXT) "Done" else "Apply to field") { applyResult() }, weightedParams())
         root.addView(bottom)
         setContentView(root)
         updateLanguageLabel()
@@ -193,7 +193,7 @@ class TextAssistActivity : Activity() {
     private fun transliterate() {
         if (readOnly) return
         val source = editor.text.toString()
-        val converted = source.split(Regex("(\\\\s+)")).joinToString("") { token ->
+        val converted = source.split(Regex("(\\s+)")).joinToString("") { token ->
             if (token.isBlank()) token else Transliterator.convert(token)
         }
         editor.setText(converted)
@@ -208,6 +208,11 @@ class TextAssistActivity : Activity() {
 
     private fun applyResult() {
         if (readOnly) {
+            finish()
+            return
+        }
+        if (intent.action != Intent.ACTION_PROCESS_TEXT) {
+            copyText()
             finish()
             return
         }
