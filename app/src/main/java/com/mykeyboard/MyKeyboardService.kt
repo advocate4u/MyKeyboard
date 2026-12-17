@@ -6,6 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.view.View
+import android.app.AlertDialog
+import android.widget.Toast
 import android.view.inputmethod.EditorInfo
 
 class MyKeyboardService : InputMethodService() {
@@ -101,13 +103,33 @@ class MyKeyboardService : InputMethodService() {
                 try { startActivity(Intent(this, VoiceInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 catch (_: Exception) { }
             }
-            KeyAction.Clipboard -> {
-                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                val value = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
-                if (!value.isNullOrBlank()) connection.commitText(value, 1)
-            }
+            KeyAction.Clipboard -> showClipboardHistory()
             KeyAction.Hide -> { flushComposition(); requestHideSelf(0) }
         }
+    }
+
+    private fun showClipboardHistory() {
+        val info = currentInputEditorInfo
+        if (info != null && ClipboardHistory.isSensitive(info.inputType)) {
+            Toast.makeText(this, "Clipboard history is disabled in password fields", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val current = cm.primaryClip?.takeIf { it.itemCount > 0 }
+            ?.getItemAt(0)?.coerceToText(this)?.toString().orEmpty()
+        if (current.isNotBlank()) ClipboardHistory.add(this, current)
+        val items = ClipboardHistory.all(this)
+        if (items.isEmpty()) {
+            Toast.makeText(this, "Clipboard is empty", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = items.map { it.replace("\n", " ").take(90) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Clipboard")
+            .setItems(labels) { _, which -> currentInputConnection?.commitText(items[which], 1) }
+            .setNeutralButton("Clear history") { _, _ -> ClipboardHistory.removeAll(this) }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun refreshSuggestions() {
