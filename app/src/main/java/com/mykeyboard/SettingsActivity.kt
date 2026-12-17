@@ -49,7 +49,7 @@ class SettingsActivity : Activity() {
             setPadding(0, 18, 0, 4)
         })
         root.addView(TextView(this).apply {
-            text = "${DeviceCapabilities.model()}\\n${DeviceCapabilities.androidVersion()}\\n${DeviceCapabilities.speechProviderSummary(this@SettingsActivity)}"
+            text = "${DeviceCapabilities.model()}\n${DeviceCapabilities.androidVersion()}\n${DeviceCapabilities.speechProviderSummary(this@SettingsActivity)}"
             textSize = 14f
             setTextColor(0xFF20242A.toInt())
             setPadding(0, 4, 0, 8)
