@@ -53,6 +53,7 @@ class MyKeyboardService : InputMethodService() {
             is KeyAction.Text -> {
                 if (hindiMode && action.value.all { it.code in 65..90 || it.code in 97..122 }) {
                     composing.append(action.value.lowercase())
+                    connection.setComposingText(Transliterator.convert(composing.toString()), 1)
                 } else {
                     flushComposition()
                     connection.commitText(action.value, 1)
@@ -68,8 +69,10 @@ class MyKeyboardService : InputMethodService() {
                 refreshSuggestions()
             }
             KeyAction.Delete -> {
-                if (composing.isNotEmpty()) composing.deleteCharAt(composing.lastIndex)
-                else {
+                if (composing.isNotEmpty()) {
+                    composing.deleteCharAt(composing.lastIndex)
+                    connection.setComposingText(Transliterator.convert(composing.toString()), 1)
+                } else {
                     val selected = connection.getSelectedText(0)
                     if (!selected.isNullOrEmpty()) connection.commitText("", 1)
                     else connection.deleteSurroundingText(1, 0)
