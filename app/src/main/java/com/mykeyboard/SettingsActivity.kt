@@ -71,7 +71,7 @@ class SettingsActivity : Activity() {
             }
         })
         root.addView(TextView(this).apply {
-            text = "\nPrivacy: MyKeyboard has no Internet permission. Hindi transliteration and legal shortcuts run locally; typed text is not transmitted."
+            text = "\nPrivacy: MyKeyboard has no Internet permission and does not upload typed text. Voice dictation uses your device speech-recognition service, which may process audio online under its own privacy policy."
             textSize = 13f
             setTextColor(0xFF59616B.toInt())
         })
