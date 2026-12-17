@@ -53,7 +53,7 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
 
     private fun buildToolbar() {
         toolbar.removeAllViews()
-        listOf("☺", "📋", "🎙", "?123", "🌐", "⌄").forEach { label ->
+        listOf("☺", "📋", "🎙", "✨", "?123", "🌐", "⌄").forEach { label ->
             val item = TextView(context).apply {
                 text = label; textSize = if (label.length > 1) 13f else 20f
                 setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
@@ -62,6 +62,7 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
                         "☺" -> { emojiMode = !emojiMode; symbols = false; rebuild() }
                         "📋" -> onKey(KeyAction.Clipboard)
                         "🎙" -> onKey(KeyAction.Voice)
+                        "✨" -> onKey(KeyAction.Assistant)
                         "?123" -> { emojiMode = false; onKey(KeyAction.ToggleSymbols) }
                         "🌐" -> { emojiMode = false; onKey(KeyAction.SwitchLanguage) }
                         "⌄" -> onKey(KeyAction.Hide)
