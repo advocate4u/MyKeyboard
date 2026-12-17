@@ -41,6 +41,27 @@ class SettingsActivity : Activity() {
         addSwitch(root, "Show number row", "number_row", false)
         addSwitch(root, "Key vibration", "haptics", true)
         addSwitch(root, "Hindi phonetic typing", "hindi_default", false)
+        addSwitch(root, "Prefer on-device voice recognition", "on_device_speech", true)
+        root.addView(TextView(this).apply {
+            text = "DEVICE COMPATIBILITY"
+            textSize = 13f
+            setTextColor(0xFF59616B.toInt())
+            setPadding(0, 18, 0, 4)
+        })
+        root.addView(TextView(this).apply {
+            text = "${DeviceCapabilities.model()}\\n${DeviceCapabilities.androidVersion()}\\n${DeviceCapabilities.speechProviderSummary(this@SettingsActivity)}"
+            textSize = 14f
+            setTextColor(0xFF20242A.toInt())
+            setPadding(0, 4, 0, 8)
+        })
+        root.addView(Button(this).apply {
+            text = "Choose voice language"
+            setOnClickListener { chooseVoiceLanguage() }
+        })
+        root.addView(Button(this).apply {
+            text = "Choose preferred AI provider"
+            setOnClickListener { chooseAiProvider() }
+        })
         root.addView(Button(this).apply {
             text = "Add word to personal dictionary"
             setOnClickListener { showAddWordDialog() }
@@ -93,6 +114,42 @@ class SettingsActivity : Activity() {
             setTextColor(0xFF59616B.toInt())
         })
         setContentView(root)
+    }
+
+    private fun chooseVoiceLanguage() {
+        val choices = arrayOf("Hindi (India)", "English (India)", "English (US)", "Punjabi (India)")
+        val codes = arrayOf("hi-IN", "en-IN", "en-US", "pa-IN")
+        val current = prefs.getString("voice_language", "en-IN")
+        val selected = codes.indexOf(current).coerceAtLeast(0)
+        AlertDialog.Builder(this).setTitle("Voice language")
+            .setSingleChoiceItems(choices, selected) { dialog, which ->
+                prefs.edit().putString("voice_language", codes[which]).apply()
+                dialog.dismiss()
+                Toast.makeText(this, "Voice language set to ${choices[which]}", Toast.LENGTH_SHORT).show()
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun chooseAiProvider() {
+        val choices = arrayOf(
+            "Device only — no cloud AI",
+            "Google Gemini",
+            "OpenAI",
+            "OpenAI-compatible provider"
+        )
+        val ids = arrayOf("device", "gemini", "openai", "compatible")
+        val current = prefs.getString("ai_provider", "device")
+        val selected = ids.indexOf(current).coerceAtLeast(0)
+        AlertDialog.Builder(this).setTitle("Preferred AI provider")
+            .setSingleChoiceItems(choices, selected) { dialog, which ->
+                prefs.edit().putString("ai_provider", ids[which]).apply()
+                dialog.dismiss()
+                val message = if (which == 0) {
+                    "Device-only privacy mode selected. Generative AI requires an on-device model to be installed."
+                } else {
+                    "${choices[which]} selected. AI will remain disabled until a secure provider connection and your own credentials are configured."
+                }
+                AlertDialog.Builder(this).setMessage(message).setPositiveButton("OK", null).show()
+            }.setNegativeButton("Cancel", null).show()
     }
 
     private fun showAddWordDialog() {
