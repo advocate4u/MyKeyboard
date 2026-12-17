@@ -15,6 +15,8 @@ A native Android Input Method Editor (IME) written in Kotlin. It uses an origina
 - Device compatibility panel reports the actual phone model, Android version and on-device speech availability.
 - Selectable AI provider preference (device-only, Gemini, OpenAI, OpenAI-compatible) is a configuration placeholder; cloud AI is not enabled until a secure provider integration and user credentials are supplied.
 - Explicitly opened local clipboard history (up to 20 entries), with a clear-history control and password-field blocking. No background clipboard monitoring.
+- Companion text assistant is registered with Android PROCESS_TEXT: select text in a compatible app, open the text-selection menu, and choose MyKeyboard Assistant. It offers an editable text area, Hindi/English dictation through the installed speech service, spacing cleanup, basic Roman-to-Devanagari transliteration, copy, and return-to-field where supported.
+- The companion assistant does not use an Accessibility Service, does not monitor keystrokes, and does not run inside Samsung Keyboard. Samsung Keyboard can remain the selected keyboard.
 - No Internet permission; keyboard keystrokes are not uploaded by this app.
 
 ## Privacy notes
@@ -29,7 +31,7 @@ On Samsung, open MyKeyboard, tap **Enable MyKeyboard**, enable it in On-screen k
 - Generative AI writing, grammar/rewrite/translation and smart replies (provider selection is present, but API integration and credential setup are not implemented).
 - Full clipboard history, swipe typing, advanced autocorrect/prediction, GIF/sticker search.
 - Complete Hindi/Hinglish/Punjabi language engine and full dictionary; current transliteration is a lightweight offline phonetic helper.
-- Accessibility, privacy and security audit; real-device testing on Samsung Galaxy S21 FE.
+- Real-device testing on Samsung Galaxy S21 FE and security review. Samsung Keyboard does not expose a public third-party plug-in API; the companion uses Android text-selection integration instead.
 - Production release signing, crash analytics and broad compatibility testing.
 
 Do not treat this build as feature parity with Samsung Keyboard or as a production-ready keyboard until real-device and security testing are completed.
