@@ -9,6 +9,7 @@ import android.view.View
 import android.app.AlertDialog
 import android.widget.Toast
 import android.view.inputmethod.EditorInfo
+import android.text.InputType
 
 class MyKeyboardService : InputMethodService() {
     private var keyboard: KeyboardView? = null
@@ -25,7 +26,11 @@ class MyKeyboardService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         active = this
-        hindiMode = getSharedPreferences("keyboard_prefs", MODE_PRIVATE).getBoolean("hindi_default", false)
+        val type = info?.inputType ?: 0
+        val privateField = ClipboardHistory.isSensitive(type)
+        val numericField = (type and InputType.TYPE_MASK_CLASS) == InputType.TYPE_CLASS_NUMBER
+        hindiMode = !privateField && !numericField &&
+            getSharedPreferences("keyboard_prefs", MODE_PRIVATE).getBoolean("hindi_default", false)
         composing.clear()
         keyboard?.updateForEditor(info)
         refreshSuggestions()
@@ -78,8 +83,9 @@ class MyKeyboardService : InputMethodService() {
                 } else {
                     val before = connection.getTextBeforeCursor(80, 0)?.toString().orEmpty()
                     val token = before.takeLastWhile { !it.isWhitespace() }
-                    val expansion = LegalSnippets.expand(token)
-                    val corrected = SmartSuggestions.corrected(token)
+                    val privateField = currentInputEditorInfo?.inputType?.let { ClipboardHistory.isSensitive(it) } == true
+                    val expansion = if (privateField) null else LegalSnippets.expand(token)
+                    val corrected = if (privateField) token else SmartSuggestions.corrected(token)
                     when {
                         expansion != null -> { connection.deleteSurroundingText(token.length, 0); connection.commitText(expansion + " ", 1) }
                         corrected != token -> { connection.deleteSurroundingText(token.length, 0); connection.commitText(corrected + " ", 1) }
@@ -135,6 +141,8 @@ class MyKeyboardService : InputMethodService() {
 
     private fun refreshSuggestions() {
         val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
+        val privateField = currentInputEditorInfo?.inputType?.let { ClipboardHistory.isSensitive(it) } == true
+        if (privateField) { keyboard?.updateSuggestions(emptyList()); return }
         val token = before.takeLastWhile { !it.isWhitespace() }
         keyboard?.updateSuggestions(SmartSuggestions.suggestions(this, token))
     }
