@@ -1,24 +1,33 @@
 # MyKeyboard
 
-A native Android Input Method Editor (IME) written in Kotlin. It uses an original, Samsung-inspired compact layout; it is not a Samsung product or an official Samsung Keyboard extension.
+A native Android Input Method Editor (IME) written in Kotlin. It uses an original, Samsung-inspired layout; it is not a Samsung product or an official Samsung Keyboard extension.
 
-## Implemented in this repository
-- Native Android IME service and launcher/settings screen.
-- English QWERTY, Hindi character layout, and number/symbol layout.
+## Implemented
+- Native Android IME and launcher/settings screen.
+- English QWERTY, a basic Hindi character layout, and number/symbol layout.
 - Shift, delete, space, enter/editor action, language switch, and hide controls.
-- Dark/light theme, optional number row, adjustable key height, optional key vibration, and an offline emoji picker.
-- Basic offline Roman-to-Devanagari transliteration with common-word overrides.
-- Offline legal text expansions: type a supported shortcut and press Space (for example rwp, prayer, or honble).
-- No INTERNET permission; text processing in the keyboard is local.
-- Minimum Android 8.0 (API 26), target API 35, Java 17.
+- Dark/light theme, optional number row, adjustable key height, and optional key vibration.
+- Offline emoji picker.
+- Basic Roman-to-Devanagari transliteration with common-word overrides.
+- Legal text expansions (type a shortcut then Space: rwp, prayer, honble, applicant, respondent, undertaking, notice, sincerely).
+- Basic local word suggestions and a small typo-correction dictionary.
+- Voice dictation through the Android speech-recognition service; language follows the keyboard's English/Hindi mode. Microphone permission is requested when voice typing is first used.
+- Clipboard toolbar action pastes the current system clipboard item. It is not a clipboard-history manager.
+- No Internet permission; keyboard keystrokes are not uploaded by this app.
 
-## Build
-Open the repository in Android Studio, allow Gradle sync, install Android SDK 35 if prompted, then choose Build > Make Project.
+## Privacy notes
+Voice dictation is handled by the speech-recognition service configured on the device. That service may process audio according to its own privacy policy and network behavior. The keyboard itself does not transmit typed text. Password-field and sensitive-input handling still needs a full device/security review before production use.
 
-GitHub Actions is configured to build a debug APK on pushes, pull requests, and manual dispatch. To run it manually, open Actions > Android Build > Run workflow. A successful run uploads an artifact named MyKeyboard-debug.
+## Build and install
+Open in Android Studio, sync Gradle, install Android SDK 35 if prompted, then build the debug variant. GitHub Actions builds a debug APK on pushes, pull requests, and manual dispatch and uploads an artifact named `MyKeyboard-debug`.
 
-## Enable on Samsung
-Open MyKeyboard, tap Enable MyKeyboard, enable it in On-screen keyboard settings, return and tap Choose MyKeyboard, then select it in the keyboard picker.
+On Samsung, open MyKeyboard, tap **Enable MyKeyboard**, enable it in On-screen keyboard settings, then tap **Choose MyKeyboard** and select it.
 
-## Current limitations
-This is an early functional foundation, not feature parity with Samsung Keyboard. Transliteration is deliberately basic and is not a full Hindi input engine. Prediction, autocorrect, swipe typing, voice input, GIF/sticker search, clipboard history, AI writing, accessibility review, and real-device testing remain to be implemented. Do not use it as a production keyboard until it has been built and tested on real devices.
+## Not yet implemented / not production-ready
+- Generative AI writing, grammar/rewrite/translation and smart replies.
+- Full clipboard history, swipe typing, advanced autocorrect/prediction, GIF/sticker search.
+- Complete Hindi/Hinglish/Punjabi language engine and full dictionary.
+- Accessibility, privacy and security audit; real-device testing on Samsung Galaxy S21 FE.
+- Production release signing, crash analytics and broad compatibility testing.
+
+Do not treat this build as feature parity with Samsung Keyboard or as a production-ready keyboard until real-device and security testing are completed.
