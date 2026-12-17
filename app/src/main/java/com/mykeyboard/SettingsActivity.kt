@@ -10,6 +10,9 @@ import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.EditText
+import android.app.AlertDialog
+import android.widget.Toast
 
 class SettingsActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("keyboard_prefs", MODE_PRIVATE) }
@@ -37,6 +40,20 @@ class SettingsActivity : Activity() {
         addSwitch(root, "Dark keyboard theme", "dark_theme", true)
         addSwitch(root, "Show number row", "number_row", false)
         addSwitch(root, "Key vibration", "haptics", true)
+        addSwitch(root, "Hindi phonetic typing", "hindi_default", false)
+        root.addView(Button(this).apply {
+            text = "Add word to personal dictionary"
+            setOnClickListener { showAddWordDialog() }
+        })
+        root.addView(Button(this).apply {
+            text = "View personal dictionary"
+            setOnClickListener {
+                val words = SmartSuggestions.words(this@SettingsActivity)
+                AlertDialog.Builder(this@SettingsActivity).setTitle("Personal dictionary")
+                    .setMessage(if (words.isEmpty()) "No custom words saved." else words.joinToString("\n"))
+                    .setPositiveButton("OK", null).show()
+            }
+        })
 
         val heightLabel = TextView(this).apply {
             textSize = 15f
@@ -76,6 +93,18 @@ class SettingsActivity : Activity() {
             setTextColor(0xFF59616B.toInt())
         })
         setContentView(root)
+    }
+
+    private fun showAddWordDialog() {
+        val field = EditText(this).apply { hint = "Add a word (one word at a time)" }
+        AlertDialog.Builder(this).setTitle("Personal dictionary").setView(field)
+            .setPositiveButton("Save") { _, _ ->
+                val value = field.text.toString().trim()
+                if (value.isNotBlank() && !value.any { it.isWhitespace() }) {
+                    SmartSuggestions.addWord(this, value)
+                    Toast.makeText(this, "Word saved", Toast.LENGTH_SHORT).show()
+                } else Toast.makeText(this, "Enter one word without spaces", Toast.LENGTH_SHORT).show()
+            }.setNegativeButton("Cancel", null).show()
     }
 
     private fun addSwitch(root: LinearLayout, title: String, key: String, default: Boolean) {
