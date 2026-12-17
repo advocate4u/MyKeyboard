@@ -163,9 +163,19 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
             rebuild()
             return
         }
-        if (key == "ABC" && emojiMode) {
+        if (emojiMode && key == "ABC") {
             emojiMode = false
             rebuild()
+            return
+        }
+        if (emojiMode && key == "?123") {
+            emojiMode = false
+            onKey(KeyAction.ToggleSymbols)
+            return
+        }
+        if (emojiMode && key == "🌐") {
+            emojiMode = false
+            onKey(KeyAction.SwitchLanguage)
             return
         }
         when (key) {
