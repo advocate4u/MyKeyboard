@@ -7,24 +7,58 @@ import android.provider.Settings
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.Switch
 import android.widget.TextView
 
 class SettingsActivity : Activity() {
+    private val prefs by lazy { getSharedPreferences("keyboard_prefs", MODE_PRIVATE) }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(24, 36, 24, 24)
+            setPadding(24, 28, 24, 24)
             setBackgroundColor(0xFFF4F5F7.toInt())
         }
         root.addView(TextView(this).apply {
-            text = "MyKeyboard"; textSize = 28f; setTextColor(0xFF20242A.toInt())
+            text = "MyKeyboard"
+            textSize = 28f
+            setTextColor(0xFF20242A.toInt())
         })
         root.addView(TextView(this).apply {
-            text = "A clean, Samsung-inspired Android keyboard. Enable it, then select it as your active keyboard."
-            textSize = 16f; setPadding(0, 18, 0, 24); setTextColor(0xFF454B54.toInt())
+            text = "Personalise your keyboard"
+            textSize = 15f
+            setPadding(0, 8, 0, 18)
+            setTextColor(0xFF454B54.toInt())
         })
+
+        addSwitch(root, "Dark keyboard theme", "dark_theme", true)
+        addSwitch(root, "Show number row", "number_row", false)
+        addSwitch(root, "Key vibration", "haptics", true)
+
+        val heightLabel = TextView(this).apply {
+            textSize = 15f
+            setTextColor(0xFF20242A.toInt())
+            setPadding(0, 18, 0, 4)
+        }
+        root.addView(heightLabel)
+        root.addView(SeekBar(this).apply {
+            max = 24
+            progress = (prefs.getInt("key_height", 48) - 40).coerceIn(0, 24)
+            updateHeightLabel(heightLabel, progress + 40)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    val value = progress + 40
+                    prefs.edit().putInt("key_height", value).apply()
+                    updateHeightLabel(heightLabel, value)
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
+        })
+
         root.addView(Button(this).apply {
             text = "Enable MyKeyboard"
             setOnClickListener { startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
@@ -37,9 +71,27 @@ class SettingsActivity : Activity() {
             }
         })
         root.addView(TextView(this).apply {
-            text = "\nPrivacy: this starter keyboard has no Internet permission and does not transmit typed text."
-            textSize = 13f; setTextColor(0xFF59616B.toInt())
+            text = "\nPrivacy: MyKeyboard has no Internet permission. Hindi transliteration and legal shortcuts run locally; typed text is not transmitted."
+            textSize = 13f
+            setTextColor(0xFF59616B.toInt())
         })
         setContentView(root)
+    }
+
+    private fun addSwitch(root: LinearLayout, title: String, key: String, default: Boolean) {
+        root.addView(Switch(this).apply {
+            text = title
+            textSize = 15f
+            setTextColor(0xFF20242A.toInt())
+            isChecked = prefs.getBoolean(key, default)
+            setPadding(0, 8, 0, 8)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean(key, checked).apply()
+            }
+        })
+    }
+
+    private fun updateHeightLabel(label: TextView, value: Int) {
+        label.text = "Key height: $value dp"
     }
 }
