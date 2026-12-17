@@ -13,7 +13,6 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -184,8 +183,8 @@ class TextAssistActivity : Activity() {
         if (readOnly) return
         val cleaned = editor.text.toString()
             .replace(Regex("[\\t ]+"), " ")
-            .replace(Regex(" *\\n *"), "\\n")
-            .replace(Regex("\\n{3,}"), "\\n\\n")
+            .replace(Regex(" *\\n *"), "\n")
+            .replace(Regex("\\n{3,}"), "\n\n")
             .trim()
         editor.setText(cleaned)
         editor.setSelection(editor.text.length)
