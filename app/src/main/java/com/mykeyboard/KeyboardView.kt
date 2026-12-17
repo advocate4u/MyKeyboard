@@ -44,7 +44,7 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
 
     private fun buildToolbar() {
         toolbar.removeAllViews()
-        listOf("☷", "GIF", "⚙", "🌐", "⌄").forEachIndexed { index, label ->
+        listOf("☷", "?123", "🌐", "⌄").forEachIndexed { index, label ->
             val item = TextView(context).apply {
                 text = label
                 textSize = if (label.length > 1) 13f else 20f
@@ -52,9 +52,9 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
                 gravity = Gravity.CENTER
                 setOnClickListener {
                     when (index) {
-                        2 -> onKey(KeyAction.Hide)
-                        3 -> onKey(KeyAction.SwitchLanguage)
-                        4 -> onKey(KeyAction.Hide)
+                        1 -> onKey(KeyAction.ToggleSymbols)
+                        2 -> onKey(KeyAction.SwitchLanguage)
+                        3 -> onKey(KeyAction.Hide)
                     }
                 }
             }
