@@ -91,11 +91,6 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
             listOf("@","#","$","%","&","-","+","(",")","/"),
             listOf("=","*","\"","'",":",";","!","?","⌫"),
             listOf("ABC","🌐",",","space",".","↵")
-        ) else if (hindi) listOf(
-            listOf("ौ","ै","ा","ी","ू","ब","ह","ग","द","ज"),
-            listOf("ो","े","्","ि","ु","प","र","क","त"),
-            listOf("⇧","म","न","व","ल","स","य","⌫"),
-            listOf("?123","🌐",",","space",".","↵")
         ) else listOf(
             listOf("q","w","e","r","t","y","u","i","o","p"),
             listOf("a","s","d","f","g","h","j","k","l"),
