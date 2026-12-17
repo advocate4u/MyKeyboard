@@ -25,6 +25,7 @@ class MyKeyboardService : InputMethodService() {
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         active = this
+        hindiMode = getSharedPreferences("keyboard_prefs", MODE_PRIVATE).getBoolean("hindi_default", false)
         composing.clear()
         keyboard?.updateForEditor(info)
         refreshSuggestions()
