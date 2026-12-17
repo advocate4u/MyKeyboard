@@ -126,5 +126,6 @@ class MyKeyboardService : InputMethodService() {
     companion object {
         @Volatile private var active: MyKeyboardService? = null
         fun insertVoiceResult(text: String) { active?.currentInputConnection?.commitText(text, 1) }
+        fun voiceLanguage(): String = if (active?.hindiMode == true) "hi-IN" else "en-IN"
     }
 }
