@@ -6,7 +6,7 @@ A native Android Input Method Editor (IME) written in Kotlin. It uses an origina
 - Native Android IME service and launcher/settings screen.
 - English QWERTY, Hindi character layout, and number/symbol layout.
 - Shift, delete, space, enter/editor action, language switch, and hide controls.
-- Dark/light theme, optional number row, adjustable key height, and optional key vibration.
+- Dark/light theme, optional number row, adjustable key height, optional key vibration, and an offline emoji picker.
 - Basic offline Roman-to-Devanagari transliteration with common-word overrides.
 - Offline legal text expansions: type a supported shortcut and press Space (for example rwp, prayer, or honble).
 - No INTERNET permission; text processing in the keyboard is local.
@@ -21,4 +21,4 @@ GitHub Actions is configured to build a debug APK on pushes, pull requests, and 
 Open MyKeyboard, tap Enable MyKeyboard, enable it in On-screen keyboard settings, return and tap Choose MyKeyboard, then select it in the keyboard picker.
 
 ## Current limitations
-This is an early functional foundation, not feature parity with Samsung Keyboard. Transliteration is deliberately basic and is not a full Hindi input engine. Prediction, autocorrect, swipe typing, voice input, emoji/GIF search, clipboard history, AI writing, accessibility review, and real-device testing remain to be implemented. Do not use it as a production keyboard until it has been built and tested on real devices.
+This is an early functional foundation, not feature parity with Samsung Keyboard. Transliteration is deliberately basic and is not a full Hindi input engine. Prediction, autocorrect, swipe typing, voice input, GIF/sticker search, clipboard history, AI writing, accessibility review, and real-device testing remain to be implemented. Do not use it as a production keyboard until it has been built and tested on real devices.
