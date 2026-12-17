@@ -55,6 +55,10 @@ class SettingsActivity : Activity() {
             setPadding(0, 4, 0, 8)
         })
         root.addView(Button(this).apply {
+            text = "Open Hindi / English Assistant"
+            setOnClickListener { startActivity(Intent(this@SettingsActivity, TextAssistActivity::class.java)) }
+        })
+        root.addView(Button(this).apply {
             text = "Choose voice language"
             setOnClickListener { chooseVoiceLanguage() }
         })
