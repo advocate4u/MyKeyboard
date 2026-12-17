@@ -49,7 +49,11 @@ object Transliterator {
                 i += c.length
                 val v = vowels.firstOrNull { source.startsWith(it, i) }
                 if (v != null) { out.append(base).append(matras[v]); i += v.length }
-                else out.append(base).append("्")
+                else {
+                    val nextIsConsonant = i < source.length && consonants.keys.any { source.startsWith(it, i) }
+                    out.append(base)
+                    if (nextIsConsonant) out.append("्")
+                }
             }
         }
         return out.toString()
