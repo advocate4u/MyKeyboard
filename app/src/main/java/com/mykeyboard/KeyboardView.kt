@@ -15,6 +15,7 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
     private var symbols = false
     private var shifted = false
     private var hindi = false
+    private var emojiMode = false
     private val rows = LinearLayout(context).apply {
         orientation = VERTICAL
         setPadding(dp(3), dp(5), dp(3), dp(5))
@@ -45,7 +46,7 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
 
     private fun buildToolbar() {
         toolbar.removeAllViews()
-        listOf("?123", "🌐", "⌄").forEachIndexed { index, label ->
+        listOf("☺", "?123", "🌐", "⌄").forEachIndexed { index, label ->
             val item = TextView(context).apply {
                 text = label
                 textSize = if (label.length > 1) 13f else 20f
@@ -53,9 +54,10 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
                 gravity = Gravity.CENTER
                 setOnClickListener {
                     when (index) {
-                        0 -> onKey(KeyAction.ToggleSymbols)
-                        1 -> onKey(KeyAction.SwitchLanguage)
-                        2 -> onKey(KeyAction.Hide)
+                        0 -> { emojiMode = !emojiMode; symbols = false; rebuild() }
+                        1 -> { emojiMode = false; onKey(KeyAction.ToggleSymbols) }
+                        2 -> { emojiMode = false; onKey(KeyAction.SwitchLanguage) }
+                        3 -> onKey(KeyAction.Hide)
                     }
                 }
             }
@@ -71,7 +73,14 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
         val haptics = prefs.getBoolean("haptics", true)
         val keyHeight = prefs.getInt("key_height", 48).coerceIn(40, 64)
         setBackgroundColor(if (dark) Color.rgb(28, 30, 34) else Color.rgb(232, 235, 240))
-        val layout = if (symbols) {
+        val layout = if (emojiMode) {
+            listOf(
+                listOf("😀","😂","🤣","😊","😍","🥰","😘","😉","😎","🥹"),
+                listOf("🙏","👍","👏","❤️","🔥","🎉","💯","🤝","🙌","💐"),
+                listOf("😢","😭","😡","🤔","😴","🤗","😇","💪","✨","🌹"),
+                listOf("ABC","?123","🌐","space","⌫")
+            )
+        } else if (symbols) {
             listOf(
                 listOf("1","2","3","4","5","6","7","8","9","0"),
                 listOf("@","#","$","%","&","-","+","(",")","/"),
@@ -148,6 +157,17 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
     }
 
     private fun press(key: String) {
+        if (emojiMode && key != "ABC" && key != "?123" && key != "🌐" && key != "space" && key != "⌫") {
+            onKey(KeyAction.Text(key))
+            emojiMode = false
+            rebuild()
+            return
+        }
+        if (key == "ABC" && emojiMode) {
+            emojiMode = false
+            rebuild()
+            return
+        }
         when (key) {
             "⌫" -> onKey(KeyAction.Delete)
             "⇧" -> onKey(KeyAction.Shift)
