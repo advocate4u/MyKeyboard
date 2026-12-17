@@ -15,6 +15,13 @@
             </intent-filter>
         </activity>
         <activity android:name=".VoiceInputActivity" android:exported="false" />
+        <activity android:name=".TextAssistActivity" android:exported="true" android:label="MyKeyboard Assistant">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
         <service android:name=".MyKeyboardService" android:label="MyKeyboard"
             android:permission="android.permission.BIND_INPUT_METHOD" android:exported="true">
             <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
