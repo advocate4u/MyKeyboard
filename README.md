@@ -10,9 +10,9 @@ A native Android Input Method Editor (IME) written in Kotlin. It uses an origina
 - Offline emoji picker.
 - Basic Roman-to-Devanagari transliteration with common-word overrides.
 - Legal text expansions (type a shortcut then Space: rwp, prayer, honble, applicant, respondent, undertaking, notice, sincerely).
-- Basic local word suggestions and a small typo-correction dictionary.
+- Basic local word suggestions, typo correction and a user-managed personal dictionary.
 - Voice dictation through the Android speech-recognition service; language follows the keyboard's English/Hindi mode. Microphone permission is requested when voice typing is first used.
-- Clipboard toolbar action pastes the current system clipboard item. It is not a clipboard-history manager.
+- Explicitly opened local clipboard history (up to 20 entries), with a clear-history control and password-field blocking. No background clipboard monitoring.
 - No Internet permission; keyboard keystrokes are not uploaded by this app.
 
 ## Privacy notes
@@ -24,9 +24,9 @@ Open in Android Studio, sync Gradle, install Android SDK 35 if prompted, then bu
 On Samsung, open MyKeyboard, tap **Enable MyKeyboard**, enable it in On-screen keyboard settings, then tap **Choose MyKeyboard** and select it.
 
 ## Not yet implemented / not production-ready
-- Generative AI writing, grammar/rewrite/translation and smart replies.
+- Generative AI writing, grammar/rewrite/translation and smart replies (requires a securely configured provider; not included in this build).
 - Full clipboard history, swipe typing, advanced autocorrect/prediction, GIF/sticker search.
-- Complete Hindi/Hinglish/Punjabi language engine and full dictionary.
+- Complete Hindi/Hinglish/Punjabi language engine and full dictionary; current transliteration is a lightweight offline phonetic helper.
 - Accessibility, privacy and security audit; real-device testing on Samsung Galaxy S21 FE.
 - Production release signing, crash analytics and broad compatibility testing.
 
