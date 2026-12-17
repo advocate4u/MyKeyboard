@@ -135,7 +135,7 @@ class MyKeyboardService : InputMethodService() {
     private fun refreshSuggestions() {
         val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
         val token = before.takeLastWhile { !it.isWhitespace() }
-        keyboard?.updateSuggestions(SmartSuggestions.suggestions(token))
+        keyboard?.updateSuggestions(SmartSuggestions.suggestions(this, token))
     }
 
     private fun flushComposition() {
