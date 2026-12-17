@@ -32,7 +32,13 @@ class VoiceInputActivity : Activity() {
     }
 
     private fun startListening() {
-        recognizer = SpeechRecognizer.createSpeechRecognizer(this)
+        val preferOnDevice = getSharedPreferences("keyboard_prefs", MODE_PRIVATE)
+            .getBoolean("on_device_speech", true)
+        recognizer = if (preferOnDevice && DeviceCapabilities.onDeviceSpeechAvailable(this)) {
+            SpeechRecognizer.createOnDeviceSpeechRecognizer(this)
+        } else {
+            SpeechRecognizer.createSpeechRecognizer(this)
+        }
         recognizer?.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {}
             override fun onBeginningOfSpeech() {}
@@ -50,8 +56,10 @@ class VoiceInputActivity : Activity() {
         })
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, MyKeyboardService.voiceLanguage())
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, MyKeyboardService.voiceLanguage())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, getSharedPreferences("keyboard_prefs", MODE_PRIVATE)
+                .getString("voice_language", MyKeyboardService.voiceLanguage()) ?: MyKeyboardService.voiceLanguage())
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, getSharedPreferences("keyboard_prefs", MODE_PRIVATE)
+                .getString("voice_language", MyKeyboardService.voiceLanguage()) ?: MyKeyboardService.voiceLanguage())
             putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak now")
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
         }
