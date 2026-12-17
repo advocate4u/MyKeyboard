@@ -1,6 +1,7 @@
 package com.mykeyboard
 
 import android.content.Context
+import android.view.HapticFeedbackConstants
 import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
@@ -64,6 +65,12 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
 
     private fun rebuild() {
         rows.removeAllViews()
+        val prefs = context.getSharedPreferences("keyboard_prefs", Context.MODE_PRIVATE)
+        val dark = prefs.getBoolean("dark_theme", true)
+        val numberRow = prefs.getBoolean("number_row", false)
+        val haptics = prefs.getBoolean("haptics", true)
+        val keyHeight = prefs.getInt("key_height", 48).coerceIn(40, 64)
+        setBackgroundColor(if (dark) Color.rgb(28, 30, 34) else Color.rgb(232, 235, 240))
         val layout = if (symbols) {
             listOf(
                 listOf("1","2","3","4","5","6","7","8","9","0"),
@@ -87,7 +94,10 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
             )
         }
 
-        layout.forEach { keys ->
+        val visibleLayout = if (!symbols && numberRow) {
+            listOf(listOf("1","2","3","4","5","6","7","8","9","0")) + layout
+        } else layout
+        visibleLayout.forEach { keys ->
             val line = LinearLayout(context).apply {
                 orientation = HORIZONTAL
                 gravity = Gravity.CENTER
@@ -107,20 +117,28 @@ class KeyboardView(context: Context, private val onKey: (KeyAction) -> Unit) : L
                     text = label
                     textSize = if (key == "space") 10f else 18f
                     isAllCaps = false
-                    setTextColor(Color.WHITE)
+                    setTextColor(if (dark) Color.WHITE else Color.rgb(28, 32, 38))
                     typeface = Typeface.create("sans-serif", Typeface.NORMAL)
                     background = roundedBackground(
-                        if (key in listOf("⇧","⌫","?123","ABC","↵","🌐")) Color.rgb(72,76,84)
-                        else Color.rgb(55,59,66)
+                        if (dark) {
+                            if (key in listOf("⇧","⌫","?123","ABC","↵","🌐")) Color.rgb(72,76,84)
+                            else Color.rgb(55,59,66)
+                        } else {
+                            if (key in listOf("⇧","⌫","?123","ABC","↵","🌐")) Color.rgb(190,198,210)
+                            else Color.WHITE
+                        }
                     )
                     minWidth = 0
                     minimumWidth = 0
                     minHeight = 0
                     minimumHeight = 0
                     setPadding(0, 0, 0, 0)
-                    setOnClickListener { press(key) }
+                    setOnClickListener {
+                        if (haptics) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                        press(key)
+                    }
                 }
-                val lp = LayoutParams(0, dp(48), weight).apply {
+                val lp = LayoutParams(0, dp(keyHeight), weight).apply {
                     setMargins(dp(2), dp(3), dp(2), dp(3))
                 }
                 line.addView(button, lp)
