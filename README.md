@@ -1,19 +1,23 @@
 # MyKeyboard
 
-A native Android keyboard (IME) built with Kotlin. Samsung-inspired ergonomics with original UI and implementation.
+A native Android Input Method Editor (IME) written in Kotlin. It uses an original, Samsung-inspired compact layout; it is not a Samsung product or an official Samsung Keyboard extension.
 
-## Starter features
-- Native Android Input Method Service, selectable in system keyboard settings.
-- English QWERTY, starter Hindi character layout, and numbers/symbols.
-- Shift, delete, space, enter/action key, language toggle, compact toolbar.
-- No INTERNET permission; typed text is not transmitted.
-- Android 8.0+ (API 26), target API 35, Java 17.
+## Implemented in this repository
+- Native Android IME service and launcher/settings screen.
+- English QWERTY, Hindi character layout, and number/symbol layout.
+- Shift, delete, space, enter/editor action, language switch, and hide controls.
+- Basic offline Roman-to-Devanagari transliteration with common-word overrides.
+- Offline legal text expansions: type a supported shortcut and press Space (for example rwp, prayer, or honble).
+- No INTERNET permission; text processing in the keyboard is local.
+- Minimum Android 8.0 (API 26), target API 35, Java 17.
 
 ## Build
-Open in Android Studio (Ladybug or newer), allow Gradle sync, install Android SDK 35 if prompted, then Build > Make Project. Install the APK on a device.
+Open the repository in Android Studio, allow Gradle sync, install Android SDK 35 if prompted, then choose Build > Make Project.
+
+GitHub Actions is configured to build a debug APK on pushes, pull requests, and manual dispatch. To run it manually, open Actions > Android Build > Run workflow. A successful run uploads an artifact named MyKeyboard-debug.
 
 ## Enable on Samsung
-Open MyKeyboard, tap Enable MyKeyboard, enable it in On-screen keyboard settings, return and tap Choose MyKeyboard, then select it in the IME picker.
+Open MyKeyboard, tap Enable MyKeyboard, enable it in On-screen keyboard settings, return and tap Choose MyKeyboard, then select it in the keyboard picker.
 
-## Limitations
-This is a starter IME, not feature parity with Samsung Keyboard. Hindi is a character layout, not phonetic transliteration. Prediction, autocorrect, swipe, voice, emoji/GIF search, clipboard history, AI writing, and production device testing remain future work. Do not treat it as production-ready until built and tested.
+## Current limitations
+This is an early functional foundation, not feature parity with Samsung Keyboard. Transliteration is deliberately basic and is not a full Hindi input engine. Prediction, autocorrect, swipe typing, voice input, emoji/GIF search, clipboard history, themes/settings, AI writing, accessibility review, and device testing remain to be implemented. Do not use it as a production keyboard until it has been built and tested on real devices.
