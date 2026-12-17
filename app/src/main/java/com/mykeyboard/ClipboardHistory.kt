@@ -27,7 +27,7 @@ object ClipboardHistory {
         val value = text.trim()
         if (value.isBlank() || value.length > 10000) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val items = prefs.getString(KEY, "").orEmpty().split("\\u001F").filter { it.isNotBlank() }
+        val items = prefs.getString(KEY, "").orEmpty().split("\u001F").filter { it.isNotBlank() }
         val ordered = (listOf(value) + items.filterNot { it == value }).take(MAX_ITEMS)
         prefs.edit().putString(KEY, ordered.joinToString("\u001F")).apply()
     }
