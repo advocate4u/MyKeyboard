@@ -10,6 +10,7 @@ sealed class KeyAction {
     data object SwitchLanguage : KeyAction()
     data object ToggleSymbols : KeyAction()
     data object Voice : KeyAction()
+    data object Assistant : KeyAction()
     data object Clipboard : KeyAction()
     data object Hide : KeyAction()
 }
