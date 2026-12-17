@@ -1,5 +1,9 @@
 package com.mykeyboard
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -9,6 +13,8 @@ class MyKeyboardService : InputMethodService() {
     private val composing = StringBuilder()
     private var hindiMode = false
 
+    override fun onCreate() { super.onCreate(); active = this }
+
     override fun onCreateInputView(): View {
         keyboard = KeyboardView(this) { action -> handleKey(action) }
         return keyboard!!
@@ -16,8 +22,16 @@ class MyKeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        active = this
         composing.clear()
         keyboard?.updateForEditor(info)
+        refreshSuggestions()
+    }
+
+    override fun onUpdateSelection(oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int,
+        candidatesStart: Int, candidatesEnd: Int) {
+        super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        refreshSuggestions()
     }
 
     override fun onFinishInput() {
@@ -35,6 +49,15 @@ class MyKeyboardService : InputMethodService() {
                     flushComposition()
                     connection.commitText(action.value, 1)
                 }
+                refreshSuggestions()
+            }
+            is KeyAction.Suggestion -> {
+                flushComposition()
+                val before = connection.getTextBeforeCursor(80, 0)?.toString().orEmpty()
+                val token = before.takeLastWhile { !it.isWhitespace() }
+                if (token.isNotEmpty()) connection.deleteSurroundingText(token.length, 0)
+                connection.commitText(action.value, 1)
+                refreshSuggestions()
             }
             KeyAction.Delete -> {
                 if (composing.isNotEmpty()) composing.deleteCharAt(composing.lastIndex)
@@ -43,20 +66,24 @@ class MyKeyboardService : InputMethodService() {
                     if (!selected.isNullOrEmpty()) connection.commitText("", 1)
                     else connection.deleteSurroundingText(1, 0)
                 }
+                refreshSuggestions()
             }
             KeyAction.Space -> {
                 if (composing.isNotEmpty()) {
                     connection.commitText(Transliterator.convert(composing.toString()) + " ", 1)
                     composing.clear()
                 } else {
-                    val before = connection.getTextBeforeCursor(48, 0)?.toString().orEmpty()
+                    val before = connection.getTextBeforeCursor(80, 0)?.toString().orEmpty()
                     val token = before.takeLastWhile { !it.isWhitespace() }
                     val expansion = LegalSnippets.expand(token)
-                    if (expansion != null) {
-                        connection.deleteSurroundingText(token.length, 0)
-                        connection.commitText(expansion + " ", 1)
-                    } else connection.commitText(" ", 1)
+                    val corrected = SmartSuggestions.corrected(token)
+                    when {
+                        expansion != null -> { connection.deleteSurroundingText(token.length, 0); connection.commitText(expansion + " ", 1) }
+                        corrected != token -> { connection.deleteSurroundingText(token.length, 0); connection.commitText(corrected + " ", 1) }
+                        else -> connection.commitText(" ", 1)
+                    }
                 }
+                refreshSuggestions()
             }
             KeyAction.Enter -> {
                 flushComposition()
@@ -64,16 +91,29 @@ class MyKeyboardService : InputMethodService() {
                 if (actionId != EditorInfo.IME_ACTION_NONE && actionId != EditorInfo.IME_ACTION_UNSPECIFIED)
                     connection.performEditorAction(actionId)
                 else connection.commitText("\n", 1)
+                refreshSuggestions()
             }
-            KeyAction.SwitchLanguage -> {
-                flushComposition()
-                hindiMode = !hindiMode
-                keyboard?.toggleLanguage()
-            }
+            KeyAction.SwitchLanguage -> { flushComposition(); hindiMode = !hindiMode; keyboard?.toggleLanguage() }
             KeyAction.ToggleSymbols -> keyboard?.toggleSymbols()
             KeyAction.Shift -> keyboard?.toggleShift()
+            KeyAction.Voice -> {
+                flushComposition()
+                try { startActivity(Intent(this, VoiceInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                catch (_: Exception) { }
+            }
+            KeyAction.Clipboard -> {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val value = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+                if (!value.isNullOrBlank()) connection.commitText(value, 1)
+            }
             KeyAction.Hide -> { flushComposition(); requestHideSelf(0) }
         }
+    }
+
+    private fun refreshSuggestions() {
+        val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
+        val token = before.takeLastWhile { !it.isWhitespace() }
+        keyboard?.updateSuggestions(SmartSuggestions.suggestions(token))
     }
 
     private fun flushComposition() {
@@ -81,5 +121,10 @@ class MyKeyboardService : InputMethodService() {
             currentInputConnection?.commitText(Transliterator.convert(composing.toString()), 1)
             composing.clear()
         }
+    }
+
+    companion object {
+        @Volatile private var active: MyKeyboardService? = null
+        fun insertVoiceResult(text: String) { active?.currentInputConnection?.commitText(text, 1) }
     }
 }
