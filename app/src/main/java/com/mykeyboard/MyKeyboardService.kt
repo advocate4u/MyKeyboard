@@ -113,6 +113,11 @@ class MyKeyboardService : InputMethodService() {
                 try { startActivity(Intent(this, VoiceInputActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                 catch (_: Exception) { }
             }
+            KeyAction.Assistant -> {
+                flushComposition()
+                try { startActivity(Intent(this, TextAssistActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                catch (_: Exception) { Toast.makeText(this, "Assistant could not be opened", Toast.LENGTH_SHORT).show() }
+            }
             KeyAction.Clipboard -> showClipboardHistory()
             KeyAction.Hide -> { flushComposition(); requestHideSelf(0) }
         }
